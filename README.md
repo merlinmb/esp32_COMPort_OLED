@@ -56,4 +56,26 @@ pythonw windows/com_watcher.py http://com-monitor.local/ports
 - The URL can be passed as an argument or set in `COM_MONITOR_URL`. It defaults to `http://com-monitor.local/ports`.
 - The script polls every 0.5 s and posts whenever a port connects or disconnects. It also resends the full list every 30 s, so the display recovers after an ESP32 reboot.
 - Bluetooth COM ports are skipped. To hide other ports, such as the ESP32's own USB serial port if it is powered from the same PC, add them to `EXCLUDE_PORTS`.
-- To start the script at login, add a Windows Task Scheduler task that runs `pythonw.exe` with the script path as its argument.
+
+### Start the script at login
+
+Run the following in PowerShell from the repository root. If it is refused, run PowerShell as administrator. It registers a Task Scheduler task that starts the script with `pythonw.exe`, so no console window appears, and restarts it if it crashes:
+
+```powershell
+$py  = (Get-Command pythonw).Source
+$dir = (Resolve-Path .\windows).Path
+
+$action   = New-ScheduledTaskAction -Execute $py -Argument "`"$dir\com_watcher.py`"" -WorkingDirectory $dir
+$trigger  = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+            -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
+
+Register-ScheduledTask -TaskName "COM Port Monitor" -Action $action -Trigger $trigger -Settings $settings
+```
+
+- `-ExecutionTimeLimit ([TimeSpan]::Zero)` is required. Without it, Windows stops the task after 72 hours.
+- To use an IP address instead of mDNS, add it to the argument: `"`"$dir\com_watcher.py`" http://192.168.1.x/ports"`.
+- Start the task now with `Start-ScheduledTask "COM Port Monitor"`. Remove it with `Unregister-ScheduledTask "COM Port Monitor" -Confirm:$false`.
+- The script has no window. To check that it is running, open the device's web page: the PC script status should show online.
+
+A simpler alternative is a shortcut in the Startup folder (Win+R, `shell:startup`) whose target is `"<path to pythonw.exe>" "<repo>\windows\com_watcher.py"`. This does not restart the script if it crashes.
