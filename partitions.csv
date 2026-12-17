@@ -1,0 +1,8 @@
+# Name,   Type, SubType, Offset,   Size,     Flags
+# ESP32-WROOM32 (4MB flash) - no OTA, single app
+# app0: 3MB (WiFi + WebServer + MQTT + OLED)
+# spiffs: 960KB, currently unused (web page is embedded in firmware)
+nvs,      data, nvs,     0x9000,   0x5000,
+otadata,  data, ota,     0xe000,   0x2000,
+app0,     app,  ota_0,   0x10000,  0x300000,
+spiffs,   data, spiffs,  0x310000, 0xF0000,
