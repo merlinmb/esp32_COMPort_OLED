@@ -3,11 +3,11 @@
 A desk companion that shows which Windows COM ports are connected, and when each one appeared, on a 128×64 monochrome OLED. A small Python script on the PC watches for COM port changes and posts the list to the ESP32 over Wi-Fi. The ESP32 therefore does not take up one of the COM ports it is monitoring.
 
 ```text
-COM12 14:32:05 *NEW*      <- inverted for 15 s after plugging in
-USB-SERIAL CH340
+COM12 *NEW*         14:32 <- inverted for 15 s after plugging in
+  usb-serial ch340
 --------------------
-COM5  11:15:42
-CP210x UART Bridge
+COM5                11:15
+  silicon labs cp210x usb <- full name sent, cropped to screen width
 ```
 
 ## Hardware

@@ -49,26 +49,38 @@ static void draw_status(bool mqtt_ok)
 
 // ---- port list -----------------------------------------------------------
 
-// Line 1: "COM12 14:32:05 *NEW*" (inverted while new), line 2: description
+// Line 1: "COM12 *NEW*      14:32" (inverted while new, time right-aligned)
+// Line 2: "  usb-serial ch340"
 static void draw_entry(size_t i, uint8_t top)
 {
     const PortEntry &e = ports_get(i);
     const bool fresh = ports_is_new(i);
+    const uint8_t width = u8g2.getDisplayWidth();
 
-    char line[24];
-    snprintf(line, sizeof(line), "%-5s %s%s", e.port, e.time, fresh ? " *NEW*" : "");
+    char left[20];
+    snprintf(left, sizeof(left), "%s%s", e.port, fresh ? " *NEW*" : "");
+    // Time as HH:MM (the PC sends HH:MM:SS)
+    char time[6];
+    snprintf(time, sizeof(time), "%.5s", e.time);
 
     u8g2.setFont(u8g2_font_6x10_tf);
     if (fresh)
     {
-        u8g2.drawBox(0, top, 128, 10);
+        u8g2.drawBox(0, top, width, 10);
         u8g2.setDrawColor(0);
     }
-    u8g2.drawStr(0, top + 8, line);
+    u8g2.drawStr(0, top + 8, left);
+    u8g2.drawStr(width - u8g2.getStrWidth(time), top + 8, time);
     u8g2.setDrawColor(1);
 
+    // Indented and lowercase so the port name stands out; U8g2 clips at the screen edge
+    char desc[sizeof(e.desc) + 2] = "  ";
+    size_t j = 0;
+    for (; e.desc[j] && j + 2 < sizeof(desc) - 1; j++)
+        desc[j + 2] = tolower((unsigned char)e.desc[j]);
+    desc[j + 2] = '\0';
     u8g2.setFont(u8g2_font_5x7_tf);
-    u8g2.drawStr(0, top + 17, e.desc);
+    u8g2.drawStr(0, top + 17, desc);
 }
 
 static void draw_ports()
@@ -101,7 +113,12 @@ static void draw_ports()
         char pg[8];
         snprintf(pg, sizeof(pg), "%u/%u", (unsigned)(s_page + 1), (unsigned)pages);
         u8g2.setFont(u8g2_font_5x7_tf);
-        u8g2.drawStr(128 - u8g2.getStrWidth(pg), 62, pg);
+        const uint8_t w = u8g2.getStrWidth(pg);
+        // Clear behind it: a long description on the last row reaches here
+        u8g2.setDrawColor(0);
+        u8g2.drawBox(128 - w - 2, 54, w + 2, 10);
+        u8g2.setDrawColor(1);
+        u8g2.drawStr(128 - w, 62, pg);
     }
 }
 

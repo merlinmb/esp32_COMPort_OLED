@@ -27,9 +27,8 @@ def get_current_ports():
     for p in serial.tools.list_ports.comports():
         if "Bluetooth" in p.description or p.device in EXCLUDE_PORTS:
             continue
-        # Clean up description to fit a small monochrome OLED
-        desc = p.description.replace(f" ({p.device})", "")
-        ports[p.device] = desc[:16]
+        # Full description; the device crops it to fit its display
+        ports[p.device] = p.description.replace(f" ({p.device})", "")
     return ports
 
 

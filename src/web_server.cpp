@@ -46,7 +46,7 @@ static const char PAGE_HTML[] PROGMEM = R"rawhtml(<!DOCTYPE html>
               background: var(--bg); border: 1px solid var(--border); }
   .port-row.new { border-color: var(--yellow); }
   .port-name { font-weight: 700; font-family: monospace; font-size: 1rem; }
-  .port-desc { font-size: .78rem; color: var(--muted); }
+  .port-desc { font-size: .78rem; color: var(--muted); text-transform: lowercase; }
   .port-time { font-family: monospace; font-size: .85rem; color: var(--muted); }
   .empty { color: var(--muted); font-size: .9rem; }
   footer { margin-top: 2rem; text-align: center; font-size: .72rem; color: var(--border); }
@@ -101,7 +101,7 @@ function render(d) {
     left.appendChild(el('div', 'port-desc', p.desc));
     const right = el('div');
     if (p.new) { const b = el('span'); pill(b, 'warn', 'NEW'); right.appendChild(b); right.append(' '); }
-    right.appendChild(el('span', 'port-time', p.time));
+    right.appendChild(el('span', 'port-time', p.time.slice(0, 5)));
     row.appendChild(left); row.appendChild(right);
     list.appendChild(row);
   });

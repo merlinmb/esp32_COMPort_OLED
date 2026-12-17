@@ -4,7 +4,7 @@
 // Latest COM port list pushed by the Windows companion script.
 struct PortEntry {
     char port[12];       // "COM12"
-    char desc[24];       // "USB-SERIAL CH340"
+    char desc[64];       // Full description; the display crops it
     char time[9];        // "14:32:05" (PC local time of connection)
     unsigned long seenMs; // millis() when this ESP first saw the port
 };
